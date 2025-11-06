@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TruthLab – Medien verstehen, Meinung bilden</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1:#0c1220;
+    --bg2:#0e1530;
+    --card:#101a33;
+    --border:#2a3a5a;
+    --text:#eef2ff;
+    --muted:#aab4d0;
+    --accent:#4ea3ff; /* blue */
+    --accent-2:#7ec3ff;
+    --ok:#34d399;
+    --bad:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:'Quicksand',system-ui,Segoe UI,Roboto,Arial,sans-serif;
+    color:var(--text);
+    background: radial-gradient(1200px 600px at 20% -10%, rgba(78,163,255,.18), transparent 60%),
+                radial-gradient(800px 500px at 110% 10%, rgba(126,195,255,.12), transparent 60%),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    min-height:100vh;
+    padding:36px 16px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{text-align:center;margin-bottom:16px}
+  h1{margin:0 0 6px;font-size:clamp(22px,3.5vw,36px);letter-spacing:.2px}
+  .subtitle{color:var(--muted)}
+  .card{
+    background:rgba(16,26,51,.85);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:0 18px 50px rgba(0,0,0,.35);
+    overflow:hidden;
+    backdrop-filter: blur(4px);
+  }
+  .progress{height:10px;background:#0b1226;border-top-left-radius:18px;border-top-right-radius:18px;overflow:hidden}
+  .bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0%;transition:width .35s ease}
+  .content{padding:18px}
+  .qtitle{font-weight:700;font-size:18px;margin:2px 0 6px;letter-spacing:.2px}
+  .qtext{font-size:20px;margin:10px 0 14px;line-height:1.4}
+  .options{display:grid;gap:10px}
+  .opt{
+    background:#0b1733;border:1px solid rgba(126,195,255,.25);color:var(--text);
+    padding:12px 14px;border-radius:14px;cursor:pointer;font-weight:600;
+    transition:transform .12s ease, border-color .12s ease, background .12s ease, box-shadow .12s ease;
+  }
+  .opt:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 6px 14px rgba(78,163,255,.15)}
+  .opt.correct{border-color:var(--ok);box-shadow:0 6px 16px rgba(52,211,153,.18)}
+  .opt.wrong{border-color:var(--bad);box-shadow:0 6px 16px rgba(248,113,113,.18)}
+  .explain{
+    margin-top:12px;background:#0b1733;border:1px solid rgba(170,180,208,.25);
+    padding:12px;border-radius:14px;display:none;color:var(--text)
+  }
+  .footer{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--border);background:#0b1226}
+  .btn{
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#08101f;border:0;
+    padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer;letter-spacing:.2px
+  }
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .stat{font-weight:700}
+  .badge{display:inline-block;margin-left:8px;padding:4px 10px;border-radius:999px;background:#0b1733;color:var(--muted);border:1px solid var(--border)}
+  .names{opacity:.85;font-size:13px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>TruthLab – Medien verstehen, Meinung bilden</h1>
+      <div class="subtitle">Interaktives Quiz • 22 Fragen</div>
+    </header>
+
+    <div class="card" id="card">
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div class="content">
+        <div class="qtitle" id="qtitle">Frage</div>
+        <div class="qtext" id="qtext">Text</div>
+        <div class="options" id="options"></div>
+        <div class="explain" id="explain"></div>
+      </div>
+      <div class="footer">
+        <div><span class="stat" id="score">0</span>/<span id="total">0</span> Punkte <span class="badge" id="badge">Level: Starter</span></div>
+        <div><button class="btn" id="nextBtn" disabled>Weiter</button></div>
+      </div>
+    </div>
+
+    <p class="names" style="text-align:right;margin-top:10px">Erstellt von: <strong>Oleh Zhenhura &amp; Alla Savva</strong></p>
+  </div>
+
+<script>
+const QUESTIONS = [{"q": "Was beschreibt der Begriff „alternative Fakten“ am treffendsten?", "type": "mc", "options": ["Unterschiedliche, aber belegbare Perspektiven", "Behauptungen ohne faktische Grundlage, die als Fakten dargestellt werden", "Nur eine andere Wortwahl für ‚Meinung‘"], "a": 1, "exp": "„Alternative Fakten“ sind unbelegte Behauptungen, die als wahr verkauft werden."}, {"q": "Der Ausdruck „Lügenpresse“ wird häufig genutzt, um …", "type": "mc", "options": ["Medien für Fehler zu sensibilisieren", "kritische Medien pauschal zu delegitimieren", "Qualitätsjournalismus zu fördern"], "a": 1, "exp": "Der Begriff dient der generellen Diskreditierung etablierter Medien."}, {"q": "Stimmt oder stimmt nicht? Eine „Zeitungsente“ ist eine absichtliche politische Desinformation.", "type": "tf", "a": false, "exp": "Falsch – eine „Zeitungsente“ ist eine unbeabsichtigte Falschmeldung (z. B. Gerücht/Fehler)."}, {"q": "Boulevardpresse arbeitet typischerweise mit …", "type": "mc", "options": ["Faktenchecks", "Sensationen und Emotionen", "reiner Datenanalyse"], "a": 1, "exp": "Sensationsjournalismus setzt stark auf Emotionen und Dramatisierung."}, {"q": "Die Abbildung „Hase oder Ente“ zeigt vor allem …", "type": "mc", "options": ["dass Wahrnehmung kontextabhängig ist", "dass nur eine Sichtweise korrekt ist", "einen Sehtest"], "a": 0, "exp": "Je nach Kontext/Frame interpretieren wir dasselbe Bild unterschiedlich."}, {"q": "Stimmt oder stimmt nicht? Deepfakes können politische Kommunikation manipulieren.", "type": "tf", "a": true, "exp": "Richtig – Deepfakes können Personen Worte/Taten zuschreiben, die nie stattfanden."}, {"q": "Welche Technik mischt zwei Gesichter zu einem?", "type": "mc", "options": ["Face‑Morphing", "Face‑Lifting", "Face‑Tracking"], "a": 0, "exp": "Face‑Morphing kombiniert Merkmale zweier Gesichter."}, {"q": "Welche Technik ersetzt ein Gesicht in einem Video durch ein anderes?", "type": "mc", "options": ["Face‑Replacing", "Face‑Swapping", "Face‑Shifting"], "a": 1, "exp": "Face‑Swapping tauscht die Identität visuell aus."}, {"q": "Stimmt oder stimmt nicht? Fake News setzen oft auf negative Emotionen.", "type": "tf", "a": true, "exp": "Richtig – Angst, Wut und Empörung steigern Teilungen und Reichweite."}, {"q": "Wie heißt der Effekt, bei dem Wiederholung Aussagen glaubwürdiger erscheinen lässt?", "type": "mc", "options": ["Confirmation Bias", "Illusory Truth Effect", "Anchoring"], "a": 1, "exp": "Der Illusory‑Truth‑Effekt: Wiederholung erzeugt gefühlte Wahrhaftigkeit."}, {"q": "Confirmation Bias bedeutet …", "type": "mc", "options": ["wir bevorzugen Informationen, die unsere Meinung bestätigen", "wir ändern häufig unsere Meinung", "wir misstrauen allen Quellen gleichermaßen"], "a": 0, "exp": "Menschen suchen/gewichten Bestätigung stärker als Widerspruch."}, {"q": "Stimmt oder stimmt nicht? Bilder können genauso manipuliert werden wie Texte.", "type": "tf", "a": true, "exp": "Richtig – z. B. durch Zuschnitt, Filter, Montage oder KI‑Generierung."}, {"q": "Welche Rolle spielt Wortwahl in der Manipulation?", "type": "mc", "options": ["keine – Wörter sind neutral", "Frames/Wertungen transportieren Emotionen und lenken Schlussfolgerungen", "nur Rechtschreibung ist wichtig"], "a": 1, "exp": "Framing durch Sprache steuert, wie wir Informationen einordnen."}, {"q": "Stimmt oder stimmt nicht? Clickbait‑Überschriften erhöhen kurzfristig die Aufmerksamkeit.", "type": "tf", "a": true, "exp": "Richtig – reißerische Titel steigern Klicks, oft zulasten von Genauigkeit."}, {"q": "Quellenkritik: Welcher erste Schritt ist sinnvoll?", "type": "mc", "options": ["Nur Überschrift lesen", "Autor:in, Datum, Impressum und Primärquelle prüfen", "Kommentare der Leser:innen auswerten"], "a": 1, "exp": "Basisprüfung: Autor:in, Aktualität, Verantwortliche, originäre Quelle."}, {"q": "Stimmt oder stimmt nicht? „Bots“ können Trends in sozialen Medien künstlich verstärken.", "type": "tf", "a": true, "exp": "Richtig – koordinierte Bot‑Netzwerke erzeugen den Eindruck von Mehrheitsmeinung."}, {"q": "Statistik in Schlagzeilen: Woran erkennt man irreführende Darstellung?", "type": "mc", "options": ["Transparente Methodik", "fehlende Basiswerte/Skalen und cherry‑picking", "Peer Review der Studie"], "a": 1, "exp": "Ohne Basis, Kontext und Methode lassen sich Zahlen leicht verdrehen."}, {"q": "Stimmt oder stimmt nicht? Eine einzelne Quelle reicht für belastbare Aussagen aus.", "type": "tf", "a": false, "exp": "Falsch – mehrere unabhängige, glaubwürdige Quellen erhöhen Verlässlichkeit."}, {"q": "Welche Praxis fördert Medienkompetenz am stärksten?", "type": "mc", "options": ["Teilen vor Lesen", "Systematisches Gegenchecken (Faktencheck, Reverse‑Image‑Suche, Kontext)", "Nur auf bekannte Marken vertrauen"], "a": 1, "exp": "Methodische Gegenprüfung reduziert Fehlurteile deutlich."}, {"q": "Stimmt oder stimmt nicht? Ein Bild mit vielen Likes ist vermutlich wahr.", "type": "tf", "a": false, "exp": "Falsch – Popularität ersetzt keine Evidenz; prüfen statt liken."}, {"q": "Welche Aussage zu Deepfakes trifft am ehesten zu?", "type": "mc", "options": ["Sie sind leicht an der Augenfarbe erkennbar", "Inkongruenzen bei Licht, Schatten, Rändern/Ohren, Reflexionen können Hinweise liefern", "Echte Videos sind nie unscharf"], "a": 1, "exp": "Artefakte und Inkonsistenzen sind bessere Indikatoren als reine Augenfarbe."}, {"q": "Stimmt oder stimmt nicht? Medienkompetenz heißt, alle Medien abzulehnen.", "type": "tf", "a": false, "exp": "Falsch – es geht um reflektiertes Nutzen, Prüfen und Einordnen, nicht um Ablehnung."}];
+
+let idx = 0;
+let score = 0;
+const total = QUESTIONS.length;
+
+const bar = document.getElementById('bar');
+const qtitle = document.getElementById('qtitle');
+const qtext = document.getElementById('qtext');
+const optionsDiv = document.getElementById('options');
+const explain = document.getElementById('explain');
+const nextBtn = document.getElementById('nextBtn');
+document.getElementById('total').textContent = total;
+
+function badgeText() {
+  const ratio = score/total;
+  if (ratio === 1) return "Level: Top‑Faktenchecker:in";
+  if (ratio >= .85) return "Level: Wahrheitsprofi";
+  if (ratio >= .65) return "Level: Faktenforscher:in";
+  if (ratio >= .45) return "Level: Aufsteiger:in";
+  return "Level: Starter";
+}
+
+function render() {
+  nextBtn.disabled = true;
+  const q = QUESTIONS[idx];
+  bar.style.width = ((idx)/total*100) + '%';
+  qtitle.textContent = `Frage ${idx+1} von ${total}`;
+  qtext.textContent = q.q;
+  explain.style.display = 'none';
+  explain.textContent = '';
+  optionsDiv.innerHTML = '';
+
+  if (q.type === 'tf') {
+    addOption('Stimmt', true);
+    addOption('Stimmt nicht', false);
+  } else {
+    q.options.forEach((t,i) => addOption(t, i));
+  }
+}
+
+function addOption(text, value) {
+  const q = QUESTIONS[idx];
+  const el = document.createElement('button');
+  el.className = 'opt';
+  el.textContent = text;
+  el.onclick = () => {
+    Array.from(optionsDiv.children).forEach(c => c.disabled = true);
+    let correct = (value === q.a);
+    if (correct) {
+      el.classList.add('correct');
+      score++;
+      document.getElementById('score').textContent = score;
+    } else {
+      el.classList.add('wrong');
+    }
+    explain.textContent = q.exp;
+    explain.style.display = 'block';
+    nextBtn.disabled = false;
+    document.getElementById('badge').textContent = badgeText();
+  };
+  optionsDiv.appendChild(el);
+}
+
+nextBtn.addEventListener('click', () => {
+  idx++;
+  if (idx >= total) showResult();
+  else render();
+});
+
+function showResult() {
+  bar.style.width = '100%';
+  qtitle.textContent = 'Ergebnis';
+  qtext.innerHTML = `<strong>Du hast ${score} von ${total} Punkten</strong> (${Math.round(score/total*100)}%).`;
+  optionsDiv.innerHTML = '';
+  explain.style.display = 'block';
+  explain.innerHTML = `Tipps für Gruppenarbeit:<br>• Diskutiert bei jeder Frage, welche <em>Belege</em> die Aussage stützen oder widerlegen.<br>• Probiert eine <strong>Reverse‑Image‑Suche</strong> und vergleicht Quellen.<br>• Formuliert eine Checkliste für euren Alltag (3‑Schritte‑Faktencheck).`;
+  nextBtn.textContent = 'Noch einmal';
+  nextBtn.onclick = () => { location.reload(); };
+}
+
+render();
+</script>
+</body>
+</html>
